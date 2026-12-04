@@ -31,6 +31,7 @@ function validate(text: string): string[] {
   if (text.trim() === "") errors.push("empty or whitespace only");
   if (text !== text.trim()) errors.push("leading or trailing whitespace");
   if (/[\r\n]/.test(text)) errors.push("must be a single line");
+  if (/\t/.test(text)) errors.push("tab character not allowed");
   if (/ {2,}/.test(text)) errors.push("double space");
   const chars = graphemeCount(text);
   if (chars < 1 || chars > MAX_CHARS) {
@@ -62,6 +63,15 @@ function selfTest(): void {
   const sample = "Budget spent. The bug sends its regards.";
   if (validate(sample).length > 0) {
     throw new Error("selfTest: valid sample was rejected");
+  }
+  // Subject guard (revision after first local test): the brief's first
+  // criterion is an agent message about the overnight API bill, so the
+  // entry must name the budget, the bug, and a concrete overnight detail.
+  if (!/budget/i.test(ENTRY)) throw new Error("selfTest: entry must name the budget");
+  if (!/bug/i.test(ENTRY)) throw new Error("selfTest: entry must name the bug");
+  if (!/\d/.test(ENTRY)) throw new Error("selfTest: entry needs a concrete number");
+  if (validate("tab\tseparated words here.").length === 0) {
+    throw new Error("selfTest: should reject tab-separated text");
   }
 }
 
